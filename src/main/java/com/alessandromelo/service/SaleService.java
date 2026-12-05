@@ -1,6 +1,5 @@
 package com.alessandromelo.service;
 
-import com.alessandromelo.dto.sale.SaleDateRequestDto;
 import com.alessandromelo.dto.sale.SalePatchDateRequestDto;
 import com.alessandromelo.dto.sale.SaleRequestDto;
 import com.alessandromelo.dto.sale.SaleResponseDto;
@@ -28,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -110,12 +110,12 @@ public class SaleService {
     }
 
 //GET (testar para ver se o problema de N+1 foi resolvido)
-    public List<SaleResponseDto> getBySaleDate(SaleDateRequestDto requestDto){
+    public List<SaleResponseDto> getBySaleDate(LocalDate startDate, LocalDate endDate){
 
         //converte para o inicio da data (00:00:00)
-        LocalDateTime start = requestDto.getStart().atStartOfDay();
+        LocalDateTime start = startDate.atStartOfDay();
         //converte para o fim da data(23:59:59.999999999)
-        LocalDateTime end = requestDto.getEnd().atTime(LocalTime.MAX);
+        LocalDateTime end = endDate.atTime(LocalTime.MAX);
 
         List<Sale> sales = this.saleRepository.findBySaleDateBetween(start, end);
 
@@ -150,6 +150,9 @@ public class SaleService {
 
         //setta o 'installmentAmount' de Sale:
         sale.setInstallmentAmount(this.calculatesTheInstallmentAmount(sale.getTotalAmount(), sale.getInstallments()));
+
+        //setta o status como PAID (TEMPORARIAMENTE)
+        sale.setStatus(SaleStatus.PAID);
 
         List<SaleProduct> saleProductList = new ArrayList<>();
         //Product: (loop para percorrer pelo Product de cada SaleProductResumeRequestDto da List e validar se ele existe no banco)

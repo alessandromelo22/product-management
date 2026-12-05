@@ -4,17 +4,20 @@ import com.alessandromelo.exception.customer.CpfAlreadyExistsException;
 import com.alessandromelo.exception.customer.CustomerNotFoundException;
 import com.alessandromelo.exception.customer.PhoneNumberAlreadyExistsException;
 import com.alessandromelo.exception.global.EntityInUseException;
-import com.alessandromelo.exception.product.InvalidStockEntryValueException;
-import com.alessandromelo.exception.product.ProductNotFoundException;
+import com.alessandromelo.exception.product.*;
 import com.alessandromelo.exception.sale.InstallmentNotValidException;
 import com.alessandromelo.exception.sale.SaleAlreadyCanceledException;
 import com.alessandromelo.exception.sale.SaleNotFoundException;
 import com.alessandromelo.exception.saleproduct.QuantityNotValidException;
+import com.alessandromelo.exception.user.EmailAlreadyExistsException;
 import com.alessandromelo.exception.user.EmailNotFoundException;
+import com.alessandromelo.security.exception.InvalidRefreshTokenException;
+import com.alessandromelo.security.exception.JwtTokenWithInvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -26,7 +29,6 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
 //CUSTOMER:
-
     @ExceptionHandler(CustomerNotFoundException.class) //404
     public ResponseEntity<ApiError> handleCustomerNotFoundException(CustomerNotFoundException exception, HttpServletRequest request){
 
@@ -49,21 +51,47 @@ public class GlobalExceptionHandler {
     }
 
 //PRODUCT:
-
-    @ExceptionHandler(ProductNotFoundException.class)//404
+    @ExceptionHandler(ProductNotFoundException.class) //404
     public ResponseEntity<ApiError> handleProductNotFoundException(ProductNotFoundException exception, HttpServletRequest request){
 
         ApiError error = new ApiError(HttpStatus.NOT_FOUND, exception.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
-    @ExceptionHandler(InvalidStockEntryValueException.class)
+    @ExceptionHandler(InvalidStockEntryValueException.class) //422 regra de negocio
     public ResponseEntity<ApiError> handleInvalidStockEntryValueException(InvalidStockEntryValueException exception, HttpServletRequest request){
 
-        ApiError error = new ApiError(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
     }
 
+    @ExceptionHandler(ProductPriceInvalidException.class) //422 regra de negocio
+    public ResponseEntity<ApiError> handleProductPriceInvalidException(ProductPriceInvalidException exception, HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(ProductQuantityExceedsStock.class) //422 regra de negocio
+    public ResponseEntity<ApiError> handleProductQuantityExceedsStock(ProductQuantityExceedsStock exception, HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(ProductStockInvalidException.class) //422 regra de negocio
+    public ResponseEntity<ApiError> handleProductStockInvalidException(ProductStockInvalidException exception, HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(StockEntryLimitExceededException.class) //422 regra de negocio
+    public ResponseEntity<ApiError> handleStockEntryLimitExceededException(StockEntryLimitExceededException exception, HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
 
 //USER:
     @ExceptionHandler(EmailNotFoundException.class) //404
@@ -72,6 +100,14 @@ public class GlobalExceptionHandler {
 
         ApiError error = new ApiError(HttpStatus.NOT_FOUND, exception.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class) //409
+    public ResponseEntity<ApiError> handleEmailAlreadyExistsException(EmailAlreadyExistsException exception,
+                                                                 HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.CONFLICT, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
 
@@ -83,16 +119,25 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
-    @ExceptionHandler(SaleAlreadyCanceledException.class) //400
+    @ExceptionHandler(SaleAlreadyCanceledException.class) //409
     public ResponseEntity<ApiError> handleSaleAlreadyCanceledException (SaleAlreadyCanceledException exception,
                                                                         HttpServletRequest request){
 
-        ApiError error = new ApiError(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        ApiError error = new ApiError(HttpStatus.CONFLICT, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
-    @ExceptionHandler(InstallmentNotValidException.class)//400
+    @ExceptionHandler(InstallmentNotValidException.class) //422 regra de negocio
     public ResponseEntity<ApiError> handleInstallmentNotValidException (InstallmentNotValidException exception,
+                                                                        HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    //getBySaleDate sem os request param
+    @ExceptionHandler(MissingServletRequestParameterException.class) //400
+    public ResponseEntity<ApiError> handleMissingServletRequestParameterException (MissingServletRequestParameterException exception,
                                                                         HttpServletRequest request){
 
         ApiError error = new ApiError(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
@@ -101,17 +146,16 @@ public class GlobalExceptionHandler {
 
 
 //SALEPRODUCT:
-    @ExceptionHandler(QuantityNotValidException.class)//400
+    @ExceptionHandler(QuantityNotValidException.class) //422 regra de negocio
     public ResponseEntity<ApiError> handleQuantityNotValidException (QuantityNotValidException exception,
                                                                         HttpServletRequest request){
 
-        ApiError error = new ApiError(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
     }
 
 
 //GLOBAL:
-
     @ExceptionHandler(EntityInUseException.class) //409
     public ResponseEntity<ApiError> handleEntityInUseException(EntityInUseException exception, HttpServletRequest request){
 
@@ -119,9 +163,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
-//MVC:
+//SECURITY:
+    @ExceptionHandler(InvalidRefreshTokenException.class) //401
+    public ResponseEntity<ApiError> handleInvalidRefreshTokenException(InvalidRefreshTokenException exception, HttpServletRequest request){
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)//400
+        ApiError error = new ApiError(HttpStatus.UNAUTHORIZED, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(JwtTokenWithInvalidFormatException.class) //401
+    public ResponseEntity<ApiError> handleJwtTokenWithInvalidFormatException(JwtTokenWithInvalidFormatException exception, HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNAUTHORIZED, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+
+//MVC:
+    @ExceptionHandler(MethodArgumentNotValidException.class)//422 regra de negocio
     public ResponseEntity<ApiError> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception,
                                                                                 HttpServletRequest request){
 
@@ -129,9 +188,9 @@ public class GlobalExceptionHandler {
                 .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
                 .collect(Collectors.joining("||"));
 
-        ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST,errorsMessages, request.getRequestURI());
+        ApiError apiError = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY,errorsMessages, request.getRequestURI());
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiError);
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(apiError);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)//400
