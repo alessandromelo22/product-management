@@ -17,12 +17,12 @@ public class ProductRequestDto {
     @NotNull(message = "The Product 'price' cannot be null")
     private BigDecimal price;
     @NotNull(message = "The Product 'stock' cannot be null")
-    private int stock;
+    private Integer stock;
 
     public ProductRequestDto() {
     }
 
-    public ProductRequestDto(String name, String brand, ProductCategory productCategory, BigDecimal price, int stock) {
+    public ProductRequestDto(String name, String brand, ProductCategory productCategory, BigDecimal price, Integer stock) {
         this.name = name;
         this.brand = brand;
         this.productCategory = productCategory;
@@ -62,11 +62,11 @@ public class ProductRequestDto {
         this.price = price;
     }
 
-    public int getStock() {
+    public Integer getStock() {
         return stock;
     }
 
-    public void setStock(int stock) {
+    public void setStock(Integer stock) {
         this.stock = stock;
     }
 }

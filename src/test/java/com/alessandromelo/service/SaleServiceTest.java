@@ -3,10 +3,8 @@ package com.alessandromelo.service;
 import com.alessandromelo.builders.customer.CustomerBuilder;
 import com.alessandromelo.builders.product.ProductBuilder;
 import com.alessandromelo.builders.sale.SaleBuilder;
-import com.alessandromelo.builders.sale.SaleDateRequestDtoBuilder;
 import com.alessandromelo.builders.sale.SaleRequestDtoBuilder;
 import com.alessandromelo.builders.sale.SaleResponseDtoBuilder;
-import com.alessandromelo.dto.sale.SaleDateRequestDto;
 import com.alessandromelo.dto.sale.SalePatchDateRequestDto;
 import com.alessandromelo.dto.sale.SaleRequestDto;
 import com.alessandromelo.dto.sale.SaleResponseDto;
@@ -19,9 +17,7 @@ import com.alessandromelo.enums.SaleStatus;
 import com.alessandromelo.exception.customer.CustomerNotFoundException;
 import com.alessandromelo.exception.product.ProductNotFoundException;
 import com.alessandromelo.exception.product.ProductQuantityExceedsStock;
-import com.alessandromelo.exception.sale.InstallmentNotValidException;
-import com.alessandromelo.exception.sale.SaleAlreadyCanceledException;
-import com.alessandromelo.exception.sale.SaleNotFoundException;
+import com.alessandromelo.exception.sale.*;
 import com.alessandromelo.exception.saleproduct.QuantityNotValidException;
 import com.alessandromelo.mapper.SaleMapper;
 import com.alessandromelo.mapper.SaleProductMapper;
@@ -90,7 +86,7 @@ class SaleServiceTest {
         Sale searchedSale1 = new SaleBuilder().build();
         Sale searchedSale2 = new SaleBuilder()
                 .withId(2L)
-                .withStatus(SaleStatus.PENDING)
+                .withStatus(SaleStatus.PAID)
                 .withTotalAmount(new BigDecimal("150.00"))
                 .withInstallments(1)
                 .withInstallmentAmount(new BigDecimal("150.00"))
@@ -102,7 +98,7 @@ class SaleServiceTest {
         SaleResponseDto responseDto2 = new SaleResponseDtoBuilder()
                 .withId(2L)
                 .withSaleProductResumeResponseDtos(null)
-                .withStatus(SaleStatus.PENDING)
+                .withStatus(SaleStatus.PAID)
                 .withTotalAmount(new BigDecimal("150.00"))
                 .withInstallments(1)
                 .withInstallmentAmount(new BigDecimal("150.00"))
@@ -160,12 +156,13 @@ class SaleServiceTest {
     @Test
     public void getBySaleDate_noSalesInTheDatabase_returnAnEmptyList (){
         //Arrange:
-        SaleDateRequestDto requestDto = new SaleDateRequestDtoBuilder().build();
+        LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 1);
+        LocalDate end = LocalDate.of(2026, Month.NOVEMBER, 4);
 
-        Mockito.when(this.saleRepository.findBySaleDateBetween(requestDto.getStart().atStartOfDay(), requestDto.getEnd().atTime(LocalTime.MAX))).thenReturn(List.of());
+        Mockito.when(this.saleRepository.findBySaleDateBetween(start.atStartOfDay(), end.atTime(LocalTime.MAX))).thenReturn(List.of());
 
         //Act:
-        List<SaleResponseDto> returned = this.saleService.getBySaleDate(requestDto);
+        List<SaleResponseDto> returned = this.saleService.getBySaleDate(start, end);
 
         //Assert:
         Assertions.assertNotNull(returned);
@@ -175,30 +172,112 @@ class SaleServiceTest {
     @Test
     public void getBySaleDate_happyPath_returnAListOfSaleResponseDto (){
         //Arrange:
-        SaleDateRequestDto requestDto = new SaleDateRequestDtoBuilder()
-                .withStart(LocalDate.of(2026, Month.NOVEMBER, 2))
-                .withEnd(LocalDate.of(2026, Month.NOVEMBER, 3))
-                .build();
+        LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 2);
+        LocalDate end = LocalDate.of(2026, Month.NOVEMBER, 3);
+
         Sale searchedSale1 = new SaleBuilder()
-                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 2, 10, 33)).build();
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 2, 10, 33))
+                .build();
 
         Sale searchedSale2 = new SaleBuilder()
-                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 3, 17, 21)).build();
-
-        SaleResponseDto responseDto1 = new SaleResponseDtoBuilder().withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 2, 10, 33))
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 3, 17, 21))
                 .build();
 
-        SaleResponseDto responseDto2 = new SaleResponseDtoBuilder().withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 3, 17, 21))
+        SaleResponseDto responseDto1 = new SaleResponseDtoBuilder()
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 2, 10, 33))
                 .build();
 
-        Mockito.when(this.saleRepository.findBySaleDateBetween(requestDto.getStart().atStartOfDay(), requestDto.getEnd().atTime(LocalTime.MAX)))
+        SaleResponseDto responseDto2 = new SaleResponseDtoBuilder()
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 3, 17, 21))
+                .build();
+
+        Mockito.when(this.saleRepository.findBySaleDateBetween(start.atStartOfDay(), end.atTime(LocalTime.MAX)))
                 .thenReturn(List.of(searchedSale1, searchedSale2));
 
         Mockito.when(this.saleMapper.toResponse(searchedSale1)).thenReturn(responseDto1);
         Mockito.when(this.saleMapper.toResponse(searchedSale2)).thenReturn(responseDto2);
 
         //Act:
-        List<SaleResponseDto> returned = this.saleService.getBySaleDate(requestDto);
+        List<SaleResponseDto> returned = this.saleService.getBySaleDate(start, end);
+
+        //Assert:
+        Assertions.assertEquals(2, returned.size());
+        Assertions.assertSame(responseDto1, returned.get(0));
+        Assertions.assertSame(responseDto2, returned.get(1));
+    }
+
+    @Test
+    public void getBySaleDate_startDateNull_throwsAndDoesNotReturn (){
+        //Arrange:
+        LocalDate start = null;
+        LocalDate end = LocalDate.of(2026, Month.NOVEMBER, 3);
+
+        //Act:
+        //Assert:
+        Assertions.assertThrows(NullDatesException.class,
+                () -> this.saleService.getBySaleDate(start, end));
+
+        Mockito.verify(this.saleRepository, Mockito.never()).findBySaleDateBetween(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    public void getBySaleDate_endDateNull_throwsAndDoesNotReturn (){
+        //Arrange:
+        LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 2);
+        LocalDate end = null;
+
+        //Act:
+        //Assert:
+        Assertions.assertThrows(NullDatesException.class,
+                () -> this.saleService.getBySaleDate(start, end));
+
+        Mockito.verify(this.saleRepository, Mockito.never()).findBySaleDateBetween(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    public void getBySaleDate_startDateLaterThanEndDate_throwsAndDoesNotReturn (){
+        //Arrange:
+        LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 4); //'startDate' posterior a 'endDate'
+        LocalDate end = LocalDate.of(2026, Month.NOVEMBER, 3);
+
+        //Act:
+        //Assert:
+        Assertions.assertThrows(StartDateInvalidException.class,
+                () -> this.saleService.getBySaleDate(start, end));
+
+        Mockito.verify(this.saleRepository, Mockito.never()).findBySaleDateBetween(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    public void getBySaleDate_startDateEqualsToEndDate_returnAListOfSaleResponseDto (){
+        //Arrange:
+        LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 3); //'startDate' e 'endDate' iguais
+        LocalDate end = LocalDate.of(2026, Month.NOVEMBER, 3);
+
+        Sale searchedSale1 = new SaleBuilder()
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 2, 10, 33))
+                .build();
+
+        Sale searchedSale2 = new SaleBuilder()
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 3, 17, 21))
+                .build();
+
+        SaleResponseDto responseDto1 = new SaleResponseDtoBuilder()
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 2, 10, 33))
+                .build();
+
+        SaleResponseDto responseDto2 = new SaleResponseDtoBuilder()
+                .withSaleDate(LocalDateTime.of(2026, Month.NOVEMBER, 3, 17, 21))
+                .build();
+
+        Mockito.when(this.saleRepository.findBySaleDateBetween(start.atStartOfDay(), end.atTime(LocalTime.MAX)))
+                .thenReturn(List.of(searchedSale1, searchedSale2));
+
+        Mockito.when(this.saleMapper.toResponse(searchedSale1)).thenReturn(responseDto1);
+        Mockito.when(this.saleMapper.toResponse(searchedSale2)).thenReturn(responseDto2);
+
+        //Act:
+        List<SaleResponseDto> returned = this.saleService.getBySaleDate(start, end);
 
         //Assert:
         Assertions.assertEquals(2, returned.size());

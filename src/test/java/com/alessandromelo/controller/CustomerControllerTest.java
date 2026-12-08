@@ -10,12 +10,13 @@ import com.alessandromelo.repository.SaleRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@WithMockUser(roles = "ADMIN")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @Transactional
@@ -215,7 +217,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @Tag("deleteById() should return 409 status when the entity has a relationship with another entity")
+    @DisplayName("deleteById() should return 409 status when the entity has a relationship with another entity")
     void deleteByIdShouldReturnA409StatusWhenTheEntityHasARelationship() throws Exception {
         //Arrange
         Customer registeredCustomer = this.customerRepository.save(new Customer(null, "José", "34988760098", "327.197.730-23", null));

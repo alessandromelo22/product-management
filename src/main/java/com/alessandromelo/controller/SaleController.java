@@ -1,6 +1,5 @@
 package com.alessandromelo.controller;
 
-import com.alessandromelo.dto.sale.SaleDateRequestDto;
 import com.alessandromelo.dto.sale.SalePatchDateRequestDto;
 import com.alessandromelo.dto.sale.SaleRequestDto;
 import com.alessandromelo.dto.sale.SaleResponseDto;
@@ -10,10 +9,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Sale", description = "Operations focused on sales management.")
@@ -63,8 +64,10 @@ public class SaleController {
             @ApiResponse(responseCode = "400", description = "Invalid input data.")
     })
     @GetMapping("/sale-date")
-    public ResponseEntity<List<SaleResponseDto>> getBySaleDate(@Valid @RequestBody SaleDateRequestDto requestDto){
-        return ResponseEntity.status(HttpStatus.OK).body(this.saleService.getBySaleDate(requestDto));
+    public ResponseEntity<List<SaleResponseDto>> getBySaleDate(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+                                                               @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end){
+
+        return ResponseEntity.status(HttpStatus.OK).body(this.saleService.getBySaleDate(start, end));
     }
 
 //POST
