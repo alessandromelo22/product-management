@@ -5,9 +5,7 @@ import com.alessandromelo.exception.customer.CustomerNotFoundException;
 import com.alessandromelo.exception.customer.PhoneNumberAlreadyExistsException;
 import com.alessandromelo.exception.global.EntityInUseException;
 import com.alessandromelo.exception.product.*;
-import com.alessandromelo.exception.sale.InstallmentNotValidException;
-import com.alessandromelo.exception.sale.SaleAlreadyCanceledException;
-import com.alessandromelo.exception.sale.SaleNotFoundException;
+import com.alessandromelo.exception.sale.*;
 import com.alessandromelo.exception.saleproduct.QuantityNotValidException;
 import com.alessandromelo.exception.user.EmailAlreadyExistsException;
 import com.alessandromelo.exception.user.EmailNotFoundException;
@@ -142,6 +140,22 @@ public class GlobalExceptionHandler {
 
         ApiError error = new ApiError(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(NullDatesException.class) //422 regra de negocio
+    public ResponseEntity<ApiError> handleNullDatesException (NullDatesException exception,
+                                                                        HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
+
+    @ExceptionHandler(StartDateInvalidException.class) //422 regra de negocio
+    public ResponseEntity<ApiError> handleStartDateInvalidException (StartDateInvalidException exception,
+                                                              HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
     }
 
 

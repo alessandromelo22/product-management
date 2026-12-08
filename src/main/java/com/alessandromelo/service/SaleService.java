@@ -12,9 +12,7 @@ import com.alessandromelo.enums.SaleStatus;
 import com.alessandromelo.exception.customer.CustomerNotFoundException;
 import com.alessandromelo.exception.product.ProductNotFoundException;
 import com.alessandromelo.exception.product.ProductQuantityExceedsStock;
-import com.alessandromelo.exception.sale.InstallmentNotValidException;
-import com.alessandromelo.exception.sale.SaleAlreadyCanceledException;
-import com.alessandromelo.exception.sale.SaleNotFoundException;
+import com.alessandromelo.exception.sale.*;
 import com.alessandromelo.exception.saleproduct.QuantityNotValidException;
 import com.alessandromelo.mapper.SaleMapper;
 import com.alessandromelo.mapper.SaleProductMapper;
@@ -111,6 +109,13 @@ public class SaleService {
 
 //GET (testar para ver se o problema de N+1 foi resolvido)
     public List<SaleResponseDto> getBySaleDate(LocalDate startDate, LocalDate endDate){
+
+        if (startDate == null || endDate == null){
+            throw new NullDatesException();
+        }
+        if(startDate.isAfter(endDate)){
+            throw new StartDateInvalidException();
+        }
 
         //converte para o inicio da data (00:00:00)
         LocalDateTime start = startDate.atStartOfDay();
