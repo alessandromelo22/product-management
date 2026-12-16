@@ -15,8 +15,6 @@ public class SaleRequestDto {
     @NotEmpty
     private List<SaleProductResumeRequestDto> saleProductResumeRequestDtos;
 
-    @NotNull(message = "The Sale 'status' cannot be null")
-    private SaleStatus status;
     @NotNull(message = "The Sale 'installments' cannot be null")
     private Integer installments; // número de parcelas (1 = à vista)
     private LocalDateTime saleDate;
@@ -27,9 +25,8 @@ public class SaleRequestDto {
     public SaleRequestDto() {
     }
 
-    public SaleRequestDto(List<SaleProductResumeRequestDto> saleProductResumeRequestDtos, SaleStatus status, Integer installments, LocalDateTime saleDate, Long customerId) {
+    public SaleRequestDto(List<SaleProductResumeRequestDto> saleProductResumeRequestDtos, Integer installments, LocalDateTime saleDate, Long customerId) {
         this.saleProductResumeRequestDtos = saleProductResumeRequestDtos;
-        this.status = status;
         this.installments = installments;
         this.saleDate = saleDate;
         this.customerId = customerId;
@@ -41,14 +38,6 @@ public class SaleRequestDto {
 
     public void setSaleProductResumeRequestDtos(List<SaleProductResumeRequestDto> saleProductResumeRequestDtos) {
         this.saleProductResumeRequestDtos = saleProductResumeRequestDtos;
-    }
-
-    public SaleStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(SaleStatus status) {
-        this.status = status;
     }
 
     public Integer getInstallments() {

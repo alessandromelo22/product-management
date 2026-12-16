@@ -14,6 +14,7 @@ import com.alessandromelo.security.exception.JwtTokenWithInvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -134,16 +135,8 @@ public class GlobalExceptionHandler {
     }
 
     //getBySaleDate sem os request param
-    @ExceptionHandler(MissingServletRequestParameterException.class) //400
+    @ExceptionHandler(MissingServletRequestParameterException.class) //422 campos obrigatorios ausentes
     public ResponseEntity<ApiError> handleMissingServletRequestParameterException (MissingServletRequestParameterException exception,
-                                                                        HttpServletRequest request){
-
-        ApiError error = new ApiError(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-    }
-
-    @ExceptionHandler(NullDatesException.class) //422 regra de negocio
-    public ResponseEntity<ApiError> handleNullDatesException (NullDatesException exception,
                                                                         HttpServletRequest request){
 
         ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
@@ -193,8 +186,8 @@ public class GlobalExceptionHandler {
     }
 
 
-//MVC:
-    @ExceptionHandler(MethodArgumentNotValidException.class)//422 regra de negocio
+//BEAN VALIDATION:
+    @ExceptionHandler(MethodArgumentNotValidException.class) //422 violação de restrições
     public ResponseEntity<ApiError> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception,
                                                                                 HttpServletRequest request){
 
@@ -207,15 +200,27 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(apiError);
     }
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)//400
+//MVC:
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class) //422 tipo de dado incorreto passado na URL
     public ResponseEntity<ApiError> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException exception,
                                                                               HttpServletRequest request){
 
         String errorMessage = String.format("Value '%s' is not valid for field '%s' expected type: '%s'",
                 exception.getValue(), exception.getName(), exception.getRequiredType().getSimpleName());
 
-        ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST, errorMessage, request.getRequestURI());
+        ApiError apiError = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, errorMessage, request.getRequestURI());
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiError);
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(apiError);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class) //422 tipo de dado incorreto passado no corpo da requisição
+    public ResponseEntity<ApiError> handleHttpMessageNotReadableException(HttpMessageNotReadableException exception,
+                                                                              HttpServletRequest request){
+
+        String errorMessage = "Request body contains invalid value(s)!";
+
+        ApiError apiError = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, errorMessage, request.getRequestURI());
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(apiError);
     }
 }

@@ -110,9 +110,6 @@ public class SaleService {
 //GET (testar para ver se o problema de N+1 foi resolvido)
     public List<SaleResponseDto> getBySaleDate(LocalDate startDate, LocalDate endDate){
 
-        if (startDate == null || endDate == null){
-            throw new NullDatesException();
-        }
         if(startDate.isAfter(endDate)){
             throw new StartDateInvalidException();
         }

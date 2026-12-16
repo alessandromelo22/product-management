@@ -47,8 +47,8 @@ public class SaleController {
             description = "Returns a registered sale by ID.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Sale successfully returned."),
-            @ApiResponse(responseCode = "400", description = "Invalid ID provided."),
-            @ApiResponse(responseCode = "404", description = "Sale not found.")
+            @ApiResponse(responseCode = "404", description = "Sale not found."),
+            @ApiResponse(responseCode = "422", description = "Invalid ID provided.")
     })
     @GetMapping("/{saleId}")
     public ResponseEntity<SaleResponseDto> getById(@PathVariable Long saleId){
@@ -61,7 +61,7 @@ public class SaleController {
             description = "Returns a registered sales by sale date.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Sales successfully returned."),
-            @ApiResponse(responseCode = "400", description = "Invalid input data.")
+            @ApiResponse(responseCode = "422", description = "Business rule error or input data with an invalid type.")
     })
     @GetMapping("/sale-date")
     public ResponseEntity<List<SaleResponseDto>> getBySaleDate(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
@@ -76,8 +76,8 @@ public class SaleController {
             description = "Register a new sale in the database.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Sale successfully registered."),
-            @ApiResponse(responseCode = "400", description = "Invalid input data."),
-            @ApiResponse(responseCode = "404", description = "Customer not found.")
+            @ApiResponse(responseCode = "404", description = "Customer not found."),
+            @ApiResponse(responseCode = "422", description = "Business rule error or input data with an invalid type.")
     })
     @PostMapping
     public ResponseEntity<SaleResponseDto> create(@Valid @RequestBody SaleRequestDto requestDto){
@@ -90,9 +90,9 @@ public class SaleController {
             description = "Updates a sale already registered in the database.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Sale date successfully updated."),
-            @ApiResponse(responseCode = "400", description = "Invalid ID provided."),
-            @ApiResponse(responseCode = "400", description = "Invalid input data."),
             @ApiResponse(responseCode = "404", description = "Sale not found."),
+            @ApiResponse(responseCode = "422", description = "Invalid ID provided."),
+            @ApiResponse(responseCode = "422", description = "Business rule error or input data with an invalid type")
     })
     @PatchMapping("/{saleId}/sale-date")
     public ResponseEntity<SaleResponseDto> updateSaleDate(@PathVariable Long saleId, @Valid @RequestBody SalePatchDateRequestDto requestDto){
@@ -105,8 +105,8 @@ public class SaleController {
             description = "Changes the sale status to canceled")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Sale successfully canceled."),
-            @ApiResponse(responseCode = "400", description = "Invalid ID provided."),
             @ApiResponse(responseCode = "404", description = "Sale not found."),
+            @ApiResponse(responseCode = "422", description = "Invalid ID provided.")
     })
     @PatchMapping("/{saleId}/cancel")
     public ResponseEntity<Void> cancelSale(@PathVariable Long saleId){
