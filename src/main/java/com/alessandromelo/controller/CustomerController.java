@@ -45,7 +45,7 @@ public class CustomerController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Customer successfully returned."),
             @ApiResponse(responseCode = "404", description = "Customer not found."),
-            @ApiResponse(responseCode = "400", description = "Invalid ID provided.")
+            @ApiResponse(responseCode = "422", description = "Invalid ID provided.")
     })
     @GetMapping("/{customerId}")
     public ResponseEntity<CustomerResponseDto> getById(@PathVariable Long customerId){
@@ -58,7 +58,7 @@ public class CustomerController {
             description = "Register a new customer in the database.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Customer successfully registered."),
-            @ApiResponse(responseCode = "400", description = "Invalid input data.")
+            @ApiResponse(responseCode = "422", description = "Business rule error or input data with an invalid type.")
     })
     @PostMapping
     public ResponseEntity<CustomerResponseDto> create(@RequestBody @Valid CustomerRequestDto requestDto){
@@ -72,9 +72,9 @@ public class CustomerController {
             description = "Update the data of an existing customer.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Customer updated successfully."),
-            @ApiResponse(responseCode = "400", description = "Invalid ID provided."),
-            @ApiResponse(responseCode = "400", description = "Invalid input data."),
-            @ApiResponse(responseCode = "404", description = "Customer not found.")
+            @ApiResponse(responseCode = "404", description = "Customer not found."),
+            @ApiResponse(responseCode = "422", description = "Invalid ID provided."),
+            @ApiResponse(responseCode = "422", description = "Business rule error or input data with an invalid type.")
     })
     @PutMapping("/{customerId}")
     public ResponseEntity<CustomerResponseDto> update(@PathVariable Long customerId, @RequestBody @Valid CustomerRequestDto requestDto){
@@ -87,9 +87,9 @@ public class CustomerController {
             description = "Deletes a customer from the database by ID.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Customer successfully deleted."),
-            @ApiResponse(responseCode = "400", description = "Invalid ID provided."),
             @ApiResponse(responseCode = "404", description = "Customer not found."),
-            @ApiResponse(responseCode = "409", description = "Deletion not performed - Customer is linked to another entity.")
+            @ApiResponse(responseCode = "409", description = "Deletion not performed - Customer is linked to another entity."),
+            @ApiResponse(responseCode = "422", description = "Invalid ID provided.")
     })
     @DeleteMapping("/{customerId}")
     public ResponseEntity<Void> deleteById(@PathVariable Long customerId){

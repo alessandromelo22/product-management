@@ -18,6 +18,7 @@ public interface SaleMapper {
 
     //RequestDto -> Entity
     @Mapping(target = "customer", ignore = true)
+    @Mapping(target = "status", ignore = true)
     Sale toEntity(SaleRequestDto requestDto);
 
     //Entity -> ResponseDto

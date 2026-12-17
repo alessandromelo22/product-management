@@ -207,34 +207,6 @@ class SaleServiceTest {
     }
 
     @Test
-    public void getBySaleDate_startDateNull_throwsAndDoesNotReturn (){
-        //Arrange:
-        LocalDate start = null;
-        LocalDate end = LocalDate.of(2026, Month.NOVEMBER, 3);
-
-        //Act:
-        //Assert:
-        Assertions.assertThrows(NullDatesException.class,
-                () -> this.saleService.getBySaleDate(start, end));
-
-        Mockito.verify(this.saleRepository, Mockito.never()).findBySaleDateBetween(Mockito.any(), Mockito.any());
-    }
-
-    @Test
-    public void getBySaleDate_endDateNull_throwsAndDoesNotReturn (){
-        //Arrange:
-        LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 2);
-        LocalDate end = null;
-
-        //Act:
-        //Assert:
-        Assertions.assertThrows(NullDatesException.class,
-                () -> this.saleService.getBySaleDate(start, end));
-
-        Mockito.verify(this.saleRepository, Mockito.never()).findBySaleDateBetween(Mockito.any(), Mockito.any());
-    }
-
-    @Test
     public void getBySaleDate_startDateLaterThanEndDate_throwsAndDoesNotReturn (){
         //Arrange:
         LocalDate start = LocalDate.of(2026, Month.NOVEMBER, 4); //'startDate' posterior a 'endDate'

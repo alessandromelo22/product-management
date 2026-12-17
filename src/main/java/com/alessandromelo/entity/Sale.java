@@ -22,7 +22,7 @@ public class Sale {
     private BigDecimal installmentAmount; // valor de cada parcela
     private LocalDateTime saleDate;
 
-    @ManyToOne
+    @ManyToOne (fetch = FetchType.LAZY)
     private Customer customer; //(FK)
     @OneToMany(mappedBy = "sale", fetch = FetchType.LAZY)
     private List<SaleProduct> saleProducts;

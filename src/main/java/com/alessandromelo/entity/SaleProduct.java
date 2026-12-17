@@ -13,9 +13,9 @@ public class SaleProduct {
     private Integer quantity;
     private BigDecimal unitPrice; //preço que foi realmente cobrado
 
-    @ManyToOne
+    @ManyToOne (fetch = FetchType.LAZY)
     private Sale sale; //FK
-    @ManyToOne
+    @ManyToOne (fetch = FetchType.LAZY)
     private Product product; //FK
 
 
