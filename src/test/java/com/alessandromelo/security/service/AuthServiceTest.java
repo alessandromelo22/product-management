@@ -8,6 +8,7 @@ import com.alessandromelo.repository.UserRepository;
 import com.alessandromelo.security.builders.*;
 import com.alessandromelo.security.dto.*;
 import com.alessandromelo.security.exception.InvalidRefreshTokenException;
+import com.alessandromelo.security.exception.InvalidRoleException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -49,6 +50,42 @@ class AuthServiceTest {
 
 
     @Test
+    @DisplayName("register() should throw InvalidRoleException")
+    void register_OWNERRole_throwsAndDoesNotRegistry(){
+        //Arrange
+        RegisterRequestDto requestDto = new RegisterRequestDtoBuilder()
+                .withRole(UserRole.OWNER)
+                .build();
+
+        //Mockito.when(this.userRepository.existsByEmail("mariazinha244@gmail.com")).thenReturn(true);
+
+        //Act
+        //Assert
+        Assertions.assertThrows(InvalidRoleException.class,
+                () -> this.authService.register(requestDto));
+
+        Mockito.verify(this.userRepository, Mockito.never()).save(Mockito.any());
+    }
+
+    @Test
+    @DisplayName("register() should registry successfully")
+    void register_happyPath_registrySuccessfully(){
+        //Arrange
+        RegisterRequestDto requestDto = new RegisterRequestDtoBuilder()
+                .withRole(UserRole.ADMIN)
+                .build();
+
+        Mockito.when(this.userRepository.existsByEmail(requestDto.getEmail())).thenReturn(false);
+        Mockito.when(this.passwordEncoder.encode(requestDto.getPassword())).thenReturn("encrypted_password");
+
+        //Act
+        this.authService.register(requestDto);
+
+        //Assert
+        Mockito.verify(this.userRepository).save(Mockito.any());
+    }
+
+    @Test
     @DisplayName("register() should throw EmailAlreadyExistsException")
     void registerShouldThrowEmailAlreadyExistsException(){
         //Arrange
@@ -62,7 +99,6 @@ class AuthServiceTest {
                 () -> this.authService.register(requestDto));
 
         Mockito.verify(this.userRepository, Mockito.never()).save(Mockito.any());
-
     }
 
     @Test

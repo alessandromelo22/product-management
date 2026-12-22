@@ -2,7 +2,6 @@ package com.alessandromelo.builders.sale;
 
 import com.alessandromelo.dto.sale.SaleRequestDto;
 import com.alessandromelo.dto.saleproduct.SaleProductResumeRequestDto;
-import com.alessandromelo.enums.SaleStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

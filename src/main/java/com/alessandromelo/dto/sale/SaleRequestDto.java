@@ -1,7 +1,6 @@
 package com.alessandromelo.dto.sale;
 
 import com.alessandromelo.dto.saleproduct.SaleProductResumeRequestDto;
-import com.alessandromelo.enums.SaleStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

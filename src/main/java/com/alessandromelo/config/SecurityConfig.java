@@ -97,12 +97,12 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers(HttpMethod.GET, "/products/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/auth/register").hasRole("ADMIN") //Pensar em como criar o primeiro user dps
+                        .requestMatchers(HttpMethod.POST, "/auth/register").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll() //deixar acesso apenas para o cliente (navegador) usar
-                        .requestMatchers(HttpMethod.POST, "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/swagger-ui/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v3/api-docs/**").permitAll()
                         .anyRequest().hasRole("ADMIN"))
 
                 .exceptionHandling(ex -> ex

@@ -3,6 +3,8 @@ package com.alessandromelo.config;
 import com.alessandromelo.entity.User;
 import com.alessandromelo.enums.UserRole;
 import com.alessandromelo.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -17,6 +19,8 @@ public class OwnerUserInitialization implements ApplicationRunner {
     @Value("${OWNER_PASSWORD}")
     private String ownerPassword;
 
+    private static final Logger log = LoggerFactory.getLogger(OwnerUserInitialization.class);
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -28,7 +32,7 @@ public class OwnerUserInitialization implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
 
-        if (this.userRepository.findByEmail(ownerEmail).isEmpty()){
+        if (!(this.userRepository.existsByRole(UserRole.OWNER))){
             User owner = new User();
             owner.setuName("OWNER_USER");
             owner.setEmail(ownerEmail);
@@ -36,7 +40,7 @@ public class OwnerUserInitialization implements ApplicationRunner {
             owner.setRole(UserRole.OWNER);
 
             this.userRepository.save(owner);
-            System.out.println("Seed: OWNER_USER created successfully!");
+            log.info("Seed: OWNER_USER created successfully!");
         }
     }
 }

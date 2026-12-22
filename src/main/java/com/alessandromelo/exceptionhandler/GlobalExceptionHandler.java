@@ -10,8 +10,11 @@ import com.alessandromelo.exception.saleproduct.QuantityNotValidException;
 import com.alessandromelo.exception.user.EmailAlreadyExistsException;
 import com.alessandromelo.exception.user.EmailNotFoundException;
 import com.alessandromelo.security.exception.InvalidRefreshTokenException;
+import com.alessandromelo.security.exception.InvalidRoleException;
 import com.alessandromelo.security.exception.JwtTokenWithInvalidFormatException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -26,6 +29,8 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 //CUSTOMER:
     @ExceptionHandler(CustomerNotFoundException.class) //404
@@ -185,6 +190,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
 
+    @ExceptionHandler(InvalidRoleException.class) //422
+    public ResponseEntity<ApiError> handleInvalidRoleException(InvalidRoleException exception, HttpServletRequest request){
+
+        ApiError error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request.getRequestURI());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+    }
 
 //BEAN VALIDATION:
     @ExceptionHandler(MethodArgumentNotValidException.class) //422 violação de restrições
@@ -216,6 +227,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class) //422 tipo de dado incorreto passado no corpo da requisição
     public ResponseEntity<ApiError> handleHttpMessageNotReadableException(HttpMessageNotReadableException exception,
                                                                               HttpServletRequest request){
+
+        log.warn("Invalid body at {}: {}", request.getRequestURI(), exception.getMessage());
 
         String errorMessage = "Request body contains invalid value(s)!";
 
