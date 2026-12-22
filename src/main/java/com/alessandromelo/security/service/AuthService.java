@@ -1,10 +1,12 @@
 package com.alessandromelo.security.service;
 
 import com.alessandromelo.entity.User;
+import com.alessandromelo.enums.UserRole;
 import com.alessandromelo.security.dto.*;
 import com.alessandromelo.security.exception.InvalidRefreshTokenException;
 import com.alessandromelo.exception.user.EmailAlreadyExistsException;
 import com.alessandromelo.repository.UserRepository;
+import com.alessandromelo.security.exception.InvalidRoleException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,6 +36,10 @@ public class AuthService {
 
 
     public void register(RegisterRequestDto registerRequestDto) {
+
+        if(registerRequestDto.getRole() == UserRole.OWNER){
+            throw new InvalidRoleException();
+        }
 
         boolean emailAlreadyExists = this.userRepository.existsByEmail(registerRequestDto.getEmail());
 

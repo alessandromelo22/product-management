@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 public class AuthController {
 
-    private AuthService authService;
+    private final AuthService authService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
@@ -30,8 +30,9 @@ public class AuthController {
             description = "It allows the user to register for the application, thereby enabling them to log in and use the features.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Registration successful!"),
-            @ApiResponse(responseCode = "400", description = "Request with a null or empty field!"),
-            @ApiResponse(responseCode = "401", description = "Email already registered in the database!"),
+            @ApiResponse(responseCode = "403", description = "Unauthorized user!"),
+            @ApiResponse(responseCode = "409", description = "Email already registered in the database!"),
+            @ApiResponse(responseCode = "422", description = "Request with a null or empty field!")
     })
     @PostMapping("/register")
     public ResponseEntity<Void> register(@RequestBody @Valid RegisterRequestDto registerRequestDto){
@@ -40,20 +41,18 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-
     @Operation(
             summary = "Logs the user in.",
             description = "Allows the user to log in to the application after having already registered in the system.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Login successful!"),
-            @ApiResponse(responseCode = "400", description = "Request with a null or empty field"),
-            @ApiResponse(responseCode = "401", description = "Login failed!")
+            @ApiResponse(responseCode = "401", description = "Login failed!"),
+            @ApiResponse(responseCode = "422", description = "Request with a null or empty field")
     })
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@RequestBody @Valid LoginRequestDto loginRequestDto) {
         return ResponseEntity.ok(this.authService.login(loginRequestDto));
     }
-
 
     @Operation(
             summary = "Generates a new accessToken",
@@ -61,8 +60,8 @@ public class AuthController {
                     " If the `refreshToken` is invalid, the user is required to log in.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "New accessToken successfully generated!"),
-            @ApiResponse(responseCode = "400", description = "Request with a null or empty field!"),
             @ApiResponse(responseCode = "401", description = "Invalid refreshToken!"),
+            @ApiResponse(responseCode = "422", description = "Request with a null or empty field!")
     })
     @PostMapping("/refresh")
     public ResponseEntity<RefreshResponseDto> refresh(@RequestBody @Valid RefreshRequestDto refreshRequestDto){
