@@ -32,15 +32,25 @@ public class OwnerUserInitialization implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
 
-        if (!(this.userRepository.existsByRole(UserRole.OWNER))){
-            User owner = new User();
-            owner.setuName("OWNER_USER");
-            owner.setEmail(ownerEmail);
-            owner.setPassword(this.passwordEncoder.encode(ownerPassword));
-            owner.setRole(UserRole.OWNER);
-
-            this.userRepository.save(owner);
-            log.info("Seed: OWNER_USER created successfully!");
+        if (this.userRepository.existsByRole(UserRole.OWNER)){
+            return;
         }
+
+        if(this.ownerEmail.isBlank() || this.ownerPassword.isBlank()){
+
+            log.warn("Seed ignored: OWNER_EMAIL and OWNER_PASSWORD must be defined and non-empty. "
+                    + "No OWNER user was created. Set the variables and restart the application.");
+
+            return;
+        }
+
+        User owner = new User();
+        owner.setuName("OWNER_USER");
+        owner.setEmail(ownerEmail);
+        owner.setPassword(this.passwordEncoder.encode(ownerPassword));
+        owner.setRole(UserRole.OWNER);
+
+        this.userRepository.save(owner);
+        log.info("Seed: OWNER_USER created successfully!");
     }
 }
