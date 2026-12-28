@@ -57,8 +57,6 @@ class AuthServiceTest {
                 .withRole(UserRole.OWNER)
                 .build();
 
-        //Mockito.when(this.userRepository.existsByEmail("mariazinha244@gmail.com")).thenReturn(true);
-
         //Act
         //Assert
         Assertions.assertThrows(InvalidRoleException.class,
@@ -68,26 +66,8 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("register() should registry successfully")
-    void register_happyPath_registrySuccessfully(){
-        //Arrange
-        RegisterRequestDto requestDto = new RegisterRequestDtoBuilder()
-                .withRole(UserRole.ADMIN)
-                .build();
-
-        Mockito.when(this.userRepository.existsByEmail(requestDto.getEmail())).thenReturn(false);
-        Mockito.when(this.passwordEncoder.encode(requestDto.getPassword())).thenReturn("encrypted_password");
-
-        //Act
-        this.authService.register(requestDto);
-
-        //Assert
-        Mockito.verify(this.userRepository).save(Mockito.any());
-    }
-
-    @Test
     @DisplayName("register() should throw EmailAlreadyExistsException")
-    void registerShouldThrowEmailAlreadyExistsException(){
+    void register_emailAlreadyExists_throwAndNotRegistry(){
         //Arrange
         RegisterRequestDto requestDto = new RegisterRequestDtoBuilder().build();
 
@@ -103,12 +83,15 @@ class AuthServiceTest {
 
     @Test
     @DisplayName("register() should save a user successfully")
-    void registerShouldSaveAUserSuccessfully(){
+    void register_happyPath_registryUserSuccessfully(){
         //Arrange
-        RegisterRequestDto requestDto = new RegisterRequestDtoBuilder().build();
+        RegisterRequestDto requestDto = new RegisterRequestDtoBuilder()
+                .withRole(UserRole.ADMIN)
+                .build();
 
         Mockito.when(this.userRepository.existsByEmail(requestDto.getEmail())).thenReturn(false);
         Mockito.when(this.passwordEncoder.encode(requestDto.getPassword())).thenReturn("encrypted_password");
+
         //Act
         this.authService.register(requestDto);
 
@@ -120,7 +103,7 @@ class AuthServiceTest {
                 () -> Assertions.assertEquals("Maria", captured.getuName()),
                 () -> Assertions.assertEquals("mariazinha244@gmail.com", captured.getEmail()),
                 () -> Assertions.assertEquals("encrypted_password", captured.getPassword()),
-                () -> Assertions.assertEquals(UserRole.USER, captured.getRole())
+                () -> Assertions.assertEquals(UserRole.ADMIN, captured.getRole())
         );
     }
 
